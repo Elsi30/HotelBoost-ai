@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24352f">
+<title>HotelBoost AI — Hotel Assistant</title>
+<style>
+:root{--ink:#24352f;--muted:#68766f;--paper:#f6f4ee;--card:#fff;--gold:#b58b4b;--line:#e7e4dc;--soft:#edf1ed}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--ink);color:#fff;padding:22px 18px 18px}header .brand{font-size:21px;font-weight:800;letter-spacing:.2px}header p{margin:4px 0 0;color:#d7dfd9;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 44px}.notice{background:#fff8e9;border:1px solid #ead9b6;border-radius:12px;padding:11px 13px;font-size:12px;color:#725b32;margin-bottom:14px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;white-space:nowrap;color:var(--ink);font-weight:650}.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:13px;box-shadow:0 3px 12px #1b2d2408}
+h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+label{display:block;font-weight:650;font-size:13px;margin:11px 0 5px}input,textarea,select{width:100%;padding:12px;border:1px solid #d8ddd8;border-radius:10px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:90px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:10px;padding:12px 15px;background:var(--ink);color:#fff;font-weight:700;font:inherit;width:100%;margin-top:12px}.btn.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.btn.gold{background:var(--gold);color:#fff}
+.output{white-space:pre-wrap;background:#f7f8f5;border:1px dashed #cbd5cc;padding:13px;border-radius:11px;margin-top:12px;min-height:60px;font-size:14px}
+.small{font-size:12px;color:var(--muted)}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.pill{font-size:11px;background:var(--soft);padding:4px 8px;border-radius:999px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}header{padding-top:18px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ HotelBoost AI</div><p>Guest inquiry assistant · Built for Ethiopian hospitality</p></header>
+<main>
+<div class="notice"><b>Prototype mode:</b> This version creates structured drafts from the hotel details you enter. It does not connect to an AI service, WhatsApp, Instagram, payment systems, or live room inventory. Verify every detail before sending.</div>
+<nav class="tabs" aria-label="Main sections">
+<button class="tab active" data-tab="reply">Guest replies</button><button class="tab" data-tab="booking">Booking inquiry</button><button class="tab" data-tab="marketing">Marketing</button><button class="tab" data-tab="profile">Hotel profile</button>
+</nav>
+<section id="reply" class="panel active">
+<div class="card"><h2>Smart guest reply</h2><p class="sub">Create a professional response using only facts saved in your hotel profile.</p>
+<label for="guestName">Guest name (optional)</label><input id="guestName" placeholder="e.g. Hana">
+<label for="guestMessage">Guest's message</label><textarea id="guestMessage" placeholder="Do you have a double room available this weekend?"></textarea>
+<label for="replyLang">Reply language</label><select id="replyLang"><option value="en">English</option><option value="am">Amharic (template)</option></select>
+<button class="btn" onclick="makeReply()">Generate reply draft</button><div id="replyOut" class="output" aria-live="polite">Your response draft will appear here.</div><button class="btn secondary" onclick="copyOut('replyOut')">Copy reply</button></div>
+</section>
+<section id="booking" class="panel">
+<div class="card"><h2>Booking inquiry summary</h2><p class="sub">Collect the details staff need to check availability. This is an inquiry, not a confirmed reservation.</p>
+<div class="grid"><div><label for="bName">Guest name</label><input id="bName" placeholder="Full name"></div><div><label for="bPhone">Phone / WhatsApp</label><input id="bPhone" placeholder="+251..."></div></div>
+<div class="grid"><div><label for="bIn">Check-in date</label><input id="bIn" type="date"></div><div><label for="bOut">Check-out date</label><input id="bOut" type="date"></div></div>
+<div class="grid"><div><label for="bGuests">Guests</label><input id="bGuests" type="number" min="1" value="1"></div><div><label for="bRoom">Room preference</label><input id="bRoom" placeholder="Single / Double"></div></div>
+<label for="bNotes">Special requests (optional)</label><textarea id="bNotes" placeholder="Airport pickup, late arrival, etc."></textarea>
+<button class="btn" onclick="makeBooking()">Create staff review summary</button><div id="bookingOut" class="output">Booking inquiry summary will appear here.</div><button class="btn secondary" onclick="copyOut('bookingOut')">Copy summary</button></div>
+</section>
+<section id="marketing" class="panel">
+<div class="card"><h2>Hotel marketing caption</h2><p class="sub">Create a simple social post from your real hotel information. Add a specific offer only if it is accurate.</p>
+<label for="platform">Platform</label><select id="platform"><option>Facebook</option><option>Instagram</option><option>TikTok</option></select>
+<label for="topic">Post topic</label><select id="topic"><option value="stay">A comfortable stay</option><option value="food">Food and dining</option><option value="location">Location and nearby attractions</option><option value="offer">Special offer (enter verified details below)</option></select>
+<label for="offer">Verified offer / extra details (optional)</label><textarea id="offer" placeholder="e.g. 10% off weekday stays until 30 November"></textarea>
+<button class="btn" onclick="makeCaption()">Generate caption draft</button><div id="captionOut" class="output">Your caption will appear here.</div><button class="btn secondary" onclick="copyOut('captionOut')">Copy caption</button></div>
+</section>
+<section id="profile" class="panel">
+<div class="card"><div class="row"><div><h2>Hotel profile</h2><p class="sub">Save the facts the assistant is allowed to use.</p></div><span class="pill">Saved on this device</span></div>
+<label for="hotel">Hotel name</label><input id="hotel" placeholder="Your hotel name">
+<label for="city">City / area</label><input id="city" placeholder="e.g. Jimma, Ethiopia">
+<label for="description">Short description</label><textarea id="description" placeholder="A family-friendly hotel near..."></textarea>
+<div class="grid"><div><label for="phone">Contact phone</label><input id="phone" placeholder="+251..."></div><div><label for="email">Email / website</label><input id="email" placeholder="hello@example.com"></div></div>
+<label for="amenities">Facilities (separate with commas)</label><textarea id="amenities" placeholder="Wi-Fi, restaurant, parking"></textarea>
+<label for="rooms">Room types and prices (exact wording)</label><textarea id="rooms" placeholder="Single room: ETB ... per night&#10;Double room: ETB ... per night"></textarea>
+<label for="policies">Policies / check-in details</label><textarea id="policies" placeholder="Check-in from 2:00 PM. Cancellation policy..."></textarea>
+<button class="btn gold" onclick="saveProfile()">Save hotel profile</button><p id="savedMsg" class="small" aria-live="polite"></p>
+</div></section>
+<footer>HotelBoost AI · Early prototype · Keep guest information private and verify all generated drafts.</footer>
+</main>
+<script>
+const ids=['hotel','city','description','phone','email','amenities','rooms','policies'];
+function profile(){let p={};ids.forEach(id=>p[id]=document.getElementById(id).value.trim());return p}
+function loadProfile(){try{let p=JSON.parse(localStorage.getItem('hb_profile')||'{}');ids.forEach(id=>{if(p[id])document.getElementById(id).value=p[id]})}catch(e){}}
+function saveProfile(){localStorage.setItem('hb_profile',JSON.stringify(profile()));document.getElementById('savedMsg').textContent='Hotel profile saved on this device.'}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+function facts(p){return [p.hotel,p.city,p.description,p.amenities,p.rooms,p.policies].filter(Boolean).join('. ')}
+function makeReply(){let p=profile();let msg=document.getElementById('guestMessage').value.trim();let name=document.getElementById('guestName').value.trim();let lang=document.getElementById('replyLang').value;let out=document.getElementById('replyOut');if(!p.hotel||!msg){out.textContent='Please save your hotel name and enter the guest message.';return}
+if(lang==='am'){out.textContent=`ሰላም ${name||'ውድ ደንበኛ'}፣ ስለ ${p.hotel} ስላነጋገሩን እናመሰግናለን። ጥያቄዎን ተቀብለናል። የክፍል መገኘትንና ዋጋን ለማረጋገጥ እባክዎ የመግቢያና የመውጫ ቀን ይላኩልን። በቅርቡ እንመልሳለን።\n\n${p.phone?'ስልክ: '+p.phone:''}`;return}
+out.textContent=`Hello ${name||'there'},\n\nThank you for contacting ${p.hotel}${p.city?' in '+p.city:''}. We would be happy to assist you.\n\nRegarding your question: "${msg}"\n\n${p.rooms?'Our listed room information: '+p.rooms+'\n\n':''}${p.amenities?'Our listed facilities include: '+p.amenities+'.\n\n':''}To help us confirm the correct details, please share your preferred check-in and check-out dates and number of guests. Our team will verify availability and get back to you.\n\n${p.phone?'Contact: '+p.phone+'\n':''}Best regards,\n${p.hotel}`;}
+function makeBooking(){let fields=[['Guest',bName.value],['Phone',bPhone.value],['Check-in',bIn.value],['Check-out',bOut.value],['Guests',bGuests.value],['Room preference',bRoom.value],['Special requests',bNotes.value]];if(!bName.value.trim()||!bPhone.value.trim()||!bIn.value||!bOut.value){bookingOut.textContent='Please provide guest name, phone, check-in and check-out dates.';return}if(new Date(bOut.value)<=new Date(bIn.value)){bookingOut.textContent='Check-out must be after check-in.';return}bookingOut.textContent='BOOKING INQUIRY — STAFF REVIEW REQUIRED\n'+(profile().hotel||'Hotel name not set')+'\n\n'+fields.map(x=>x[0]+': '+(x[1]||'Not provided')).join('\n')+'\n\nSTATUS: Inquiry only. Staff must verify room availability, rates and policies before confirming.'}
+function makeCaption(){let p=profile();if(!p.hotel){captionOut.textContent='Please save your hotel profile first.';return}let topic=platform.value;let type=document.getElementById('topic').value;let offer=document.getElementById('offer').value.trim();let detail=type==='food'?'Enjoy the dining experience':type==='location'?(p.city?'Discover our location in '+p.city:'Discover our location'):type==='offer'?(offer||'Contact our team to ask about current offers'):'Make your next stay comfortable';captionOut.textContent=`Looking for ${type==='food'?'a dining experience':'a place to stay'}? ${p.hotel}${p.city?' in '+p.city:''} is ready to welcome you.\n\n${detail}${p.description?' — '+p.description:''}${p.amenities?'\n\nFacilities: '+p.amenities+'.':''}${type==='offer'&&offer?'\n\n'+offer:''}\n\nFor details and inquiries: ${p.phone||'Send us a message'}.\n\n#${p.hotel.replace(/[^a-z0-9]/gi,'')} #Ethiopia #Hospitality #TravelEthiopia\n\nDraft for ${topic}; verify all details and offer dates before publishing.`}
+function copyOut(id){let t=document.getElementById(id).textContent;navigator.clipboard?.writeText(t).then(()=>alert('Copied')).catch(()=>alert('Select and copy the text manually.'))}
+loadProfile();
+</script>
+</body></html>

@@ -141,5 +141,8 @@ sb.auth.onAuthStateChange((_event,session)=>{showSignedIn(session);if(session&&s
 sb.auth.getSession().then(({data,error})=>{if(error){status('authStatus',error.message);return;}if(data.session){showSignedIn(data.session);loadProfile();}});
 })();
 </script>
+ <script src="./booking.js"></script>
+</body>
+</html>
 </body>
 </html>

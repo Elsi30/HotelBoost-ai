@@ -52,11 +52,17 @@
   // Connect the new tab to the same panel navigation used by the app.
   tab.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+    document.querySelectorAll(".panel").forEach(p => {
+        p.classList.remove("active");
+        p.classList.add("hidden");
+    });
+
     tab.classList.add("active");
     panel.classList.remove("hidden");
+    panel.classList.add("active");
+
     loadInquiries();
-  });
+});
 
   const form = document.getElementById("bookingForm");
   const notice = document.getElementById("bookingNotice");
